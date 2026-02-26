@@ -1,0 +1,10 @@
+# Ignore node_modules everywhere
+**/node_modules/
+
+# Ignore env files
+**/.env
+**/.env.*
+
+# Optional
+**/dist
+**/build

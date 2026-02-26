@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
+import { HiMail, HiLockClosed, HiArrowRight } from "react-icons/hi";
+
+export default function Login() {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const { login } = useAuth();
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!email || !password) {
+            toast.error("Please fill in all fields");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const user = await login(email, password);
+            toast.success(`Welcome back, ${user.name}!`);
+            navigate(user.role === "ADMIN" ? "/admin" : "/dashboard");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Login failed");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
+            {/* Background effects */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-20 right-20 w-[400px] h-[400px] bg-primary-500/10 rounded-full blur-[100px]" />
+                <div className="absolute bottom-20 left-20 w-[300px] h-[300px] bg-accent-500/10 rounded-full blur-[100px]" />
+            </div>
+
+            <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.5 }}
+                className="relative w-full max-w-md"
+            >
+                <div className="glass-card p-8 sm:p-10">
+                    <div className="text-center mb-8">
+                        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl gradient-primary mb-4 shadow-lg shadow-primary-500/20">
+                            <HiLockClosed className="w-7 h-7 text-white" />
+                        </div>
+                        <h1 className="text-2xl font-display font-bold">Welcome Back</h1>
+                        <p className="text-gray-500 dark:text-gray-400 mt-1">
+                            Sign in to your account
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Email</label>
+                            <div className="relative">
+                                <HiMail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="input-field pl-11"
+                                    placeholder="you@example.com"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium mb-2">
+                                Password
+                            </label>
+                            <div className="relative">
+                                <HiLockClosed className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="input-field pl-11"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="btn-primary w-full flex items-center justify-center gap-2"
+                        >
+                            {loading ? (
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            ) : (
+                                <>
+                                    Sign In
+                                    <HiArrowRight className="w-5 h-5" />
+                                </>
+                            )}
+                        </button>
+                    </form>
+
+                    <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+                        Don&apos;t have an account?{" "}
+                        <Link
+                            to="/register"
+                            className="text-primary-500 hover:text-primary-600 font-medium"
+                        >
+                            Register here
+                        </Link>
+                    </p>
+                </div>
+            </motion.div>
+        </div>
+    );
+}
